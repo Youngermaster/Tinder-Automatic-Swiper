@@ -1,31 +1,399 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="styles.css">
-    <title>Tinder Automatic Swiper</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Auto Swiper</title>
 </head>
 <body>
-    <center>
+  <!-- Settings View -->
+  <div id="settingsView">
+    <div class="header">
+      <h1>Auto Swiper</h1>
+      <div class="version">v3.0 • <span id="siteIndicator">Idle</span></div>
+    </div>
 
-        <h1>Tinder Automatic Swiper</h1>
-    </center>
-    <label>
-        <span>Activate Auto Swipe:</span>
-        <input type="checkbox" id="autoLike"> <br>
-    </label>
-    <label>
-        <span>Activate Auto Dislikes:</span>
-        <input type="checkbox" id="autoDislike"> <br>
-    </label>
-    <label>
-        <span>Delay Time (seconds):</span>
-        <input type="number" id="delayTime" placeholder="1" value="1">
-    </label>
-    <button id="saveSettings">Save Settings</button>
-    <script src="popup.js"></script>
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="swipe">Swipe</button>
+      <button class="tab-btn" data-tab="timing">Timing</button>
+      <button class="tab-btn" data-tab="limits">Limits</button>
+      <button class="tab-btn" data-tab="filters">Filters</button>
+    </div>
+
+    <div class="content">
+      <!-- Tab: Swipe -->
+      <div class="tab-panel active" id="tab-swipe">
+        <div class="setting-group">
+          <div class="toggle-row">
+            <span>Auto Like (Right)</span>
+            <label class="switch">
+              <input type="checkbox" id="autoLike">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Auto Dislike (Left)</span>
+            <label class="switch">
+              <input type="checkbox" id="autoDislike">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="range-container">
+            <div class="range-header">
+              <span>Like Ratio</span>
+              <span class="range-value" id="ratioValue">70%</span>
+            </div>
+            <input type="range" id="swipeRatio" min="0" max="100" value="70">
+            <div class="range-labels">
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Today</div>
+        <div class="quick-stats">
+          <div class="quick-stat">
+            <span class="stat-num" id="todayLikes">0</span>
+            <span class="stat-label">Likes</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-num" id="todayDislikes">0</span>
+            <span class="stat-label">Passes</span>
+          </div>
+          <div class="quick-stat streak">
+            <span class="stat-num" id="streakDays">0</span>
+            <span class="stat-label">Streak</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Timing -->
+      <div class="tab-panel" id="tab-timing">
+        <div class="setting-group">
+          <div class="range-container">
+            <div class="range-header">
+              <span>Base Delay</span>
+              <span class="range-value" id="delayValue">3s</span>
+            </div>
+            <input type="range" id="delayTime" min="1" max="10" value="3">
+            <div class="range-labels">
+              <span>1s</span>
+              <span>5s</span>
+              <span>10s</span>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Randomize Delay</span>
+            <label class="switch">
+              <input type="checkbox" id="delayRandomization">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="delay-range-row" id="delayRangeRow" style="display: none;">
+            <div class="mini-input-group">
+              <label>Min</label>
+              <input type="number" id="delayMin" min="1" max="30" value="2">
+            </div>
+            <span class="range-separator">-</span>
+            <div class="mini-input-group">
+              <label>Max</label>
+              <input type="number" id="delayMax" min="1" max="30" value="5">
+            </div>
+            <span class="unit">sec</span>
+          </div>
+        </div>
+
+        <div class="section-title">Behavior</div>
+        <div class="setting-group">
+          <div class="toggle-row">
+            <span>Anti-Detection</span>
+            <label class="switch">
+              <input type="checkbox" id="antiDetection" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <span>Speed Mode</span>
+            <label class="switch">
+              <input type="checkbox" id="speedMode">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="info-box" id="antiDetectionInfo">
+          <span class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+          <span>Simulates profile viewing and photo scrolling.</span>
+        </div>
+
+        <div class="info-box warning" id="speedModeWarning" style="display: none;">
+          <span class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+          <span>Swipes in ~260ms. High ban risk.</span>
+        </div>
+      </div>
+
+      <!-- Tab: Limits -->
+      <div class="tab-panel" id="tab-limits">
+        <div class="setting-group">
+          <div class="slider-row">
+            <div class="range-header">
+              <span>Session Limit</span>
+              <span class="range-value" id="swipeLimitValue">Unlimited</span>
+            </div>
+            <input type="range" id="swipeLimit" min="0" max="1000" step="10" value="0">
+            <div class="range-labels"><span>0</span><span>500</span><span>1000</span></div>
+          </div>
+          <div class="slider-row">
+            <div class="range-header">
+              <span>Daily Limit</span>
+              <span class="range-value" id="dailyLimitValue">Unlimited</span>
+            </div>
+            <input type="range" id="dailyLimit" min="0" max="5000" step="50" value="0">
+            <div class="range-labels"><span>0</span><span>2500</span><span>5000</span></div>
+          </div>
+        </div>
+
+        <div class="section-title">Short Breaks</div>
+        <div class="setting-group">
+          <div class="slider-row">
+            <div class="range-header">
+              <span>Break After</span>
+              <span class="range-value" id="breakIntervalValue">Off</span>
+            </div>
+            <input type="range" id="breakInterval" min="0" max="500" step="5" value="0">
+            <div class="range-labels"><span>Off</span><span>250</span><span>500</span></div>
+          </div>
+          <div class="slider-row" id="breakDurationRow" style="display: none;">
+            <div class="range-header">
+              <span>Break Duration</span>
+              <span class="range-value" id="breakDurationValue">30s</span>
+            </div>
+            <input type="range" id="breakDuration" min="10" max="300" step="5" value="30">
+            <div class="range-labels"><span>10s</span><span>150s</span><span>300s</span></div>
+          </div>
+        </div>
+
+        <div class="section-title">Session Gaps</div>
+        <div class="setting-group">
+          <div class="slider-row">
+            <div class="range-header">
+              <span>Gap After</span>
+              <span class="range-value" id="sessionGapIntervalValue">Off</span>
+            </div>
+            <input type="range" id="sessionGapInterval" min="0" max="500" step="5" value="0">
+            <div class="range-labels"><span>Off</span><span>250</span><span>500</span></div>
+          </div>
+          <div class="slider-row" id="sessionGapRow" style="display: none;">
+            <div class="range-header">
+              <span>Gap Duration</span>
+              <span class="range-value" id="sessionGapValue">30 - 60 min</span>
+            </div>
+            <div class="dual-range" data-dual="sessionGap">
+              <div class="dual-track"></div>
+              <div class="dual-fill"></div>
+              <input type="range" id="sessionGapMin" min="1" max="120" value="30">
+              <input type="range" id="sessionGapMax" min="1" max="120" value="60">
+            </div>
+            <div class="range-labels"><span>1 min</span><span>120 min</span></div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <span class="info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+          <span>Session gaps are longer breaks (minutes) that mimic natural app usage patterns.</span>
+        </div>
+      </div>
+
+      <!-- Tab: Filters -->
+      <div class="tab-panel" id="tab-filters">
+        <div class="setting-group">
+          <div class="toggle-row">
+            <span>Enable Filters</span>
+            <label class="switch">
+              <input type="checkbox" id="filtersEnabled">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="filters-content" id="filtersContent" style="display: none;">
+          <div class="setting-group">
+            <div class="slider-row">
+              <div class="range-header">
+                <span>Age Range</span>
+                <span class="range-value" id="ageRangeValue">18 - 50</span>
+              </div>
+              <div class="dual-range" data-dual="age">
+                <div class="dual-track"></div>
+                <div class="dual-fill"></div>
+                <input type="range" id="ageMin" min="18" max="99" value="18">
+                <input type="range" id="ageMax" min="18" max="99" value="50">
+              </div>
+              <div class="range-labels"><span>18</span><span>99</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="range-header">
+                <span>Max Distance</span>
+                <span class="range-value" id="maxDistanceValue">Any</span>
+              </div>
+              <input type="range" id="maxDistance" min="0" max="500" step="5" value="0">
+              <div class="range-labels"><span>Any</span><span>250</span><span>500 km</span></div>
+            </div>
+            <div class="slider-row">
+              <div class="range-header">
+                <span>Min Photos</span>
+                <span class="range-value" id="minPhotosValue">Any</span>
+              </div>
+              <input type="range" id="minPhotos" min="0" max="10" step="1" value="0">
+              <div class="range-labels"><span>Any</span><span>5</span><span>10</span></div>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="toggle-row compact">
+              <span>Require Bio</span>
+              <label class="switch">
+                <input type="checkbox" id="requireBio">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row compact">
+              <span>Verified Only</span>
+              <label class="switch">
+                <input type="checkbox" id="verifiedOnly">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div class="keyword-section">
+              <label>Like Keywords <span class="hint">(comma separated)</span></label>
+              <input type="text" id="bioKeywords" placeholder="travel, music, hiking">
+            </div>
+            <div class="keyword-section">
+              <label>Block Keywords <span class="hint">(comma separated)</span></label>
+              <input type="text" id="bioBlocklist" placeholder="no hookups, just friends">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn play" id="playBtn" title="Start">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 4.5v15a1 1 0 0 0 1.53.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 6 4.5Z"/></svg>
+        <span>Start</span>
+      </button>
+      <button class="action-btn dashboard" id="dashboardBtn" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      </button>
+      <button class="action-btn reset" id="resetBtn" title="Reset Stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Running View -->
+  <div id="runningView" style="display: none;">
+    <div class="header">
+      <h1>Auto Swiper</h1>
+      <div class="version">v3.0 • <span id="siteIndicatorRunning">Idle</span></div>
+    </div>
+
+    <div class="content">
+      <!-- Session Stats -->
+      <div class="section-title">Session</div>
+      <div class="stats-row">
+        <div class="stat-pill left">
+          <span class="label">Pass</span>
+          <span class="value" id="sessionDislikes">0</span>
+        </div>
+        <div class="stat-pill right">
+          <span class="label">Like</span>
+          <span class="value" id="sessionLikes">0</span>
+        </div>
+        <div class="stat-pill total">
+          <span class="label">Total</span>
+          <span class="value" id="sessionTotal">0</span>
+        </div>
+      </div>
+
+      <!-- All-time Stats -->
+      <div class="section-title">All Time</div>
+      <div class="stats-row">
+        <div class="stat-pill left">
+          <span class="label">Pass</span>
+          <span class="value" id="totalDislikes">0</span>
+        </div>
+        <div class="stat-pill right">
+          <span class="label">Like</span>
+          <span class="value" id="totalLikes">0</span>
+        </div>
+        <div class="stat-pill matches">
+          <span class="label">Match</span>
+          <span class="value" id="matchCount">0</span>
+        </div>
+      </div>
+
+      <!-- Last Swipe Info -->
+      <div class="section-title">Last Swipe</div>
+      <div class="last-swipe" id="lastSwipeInfo">
+        <div class="info-row">
+          <div class="info-pill name">
+            <span class="label">Name</span>
+            <span class="value" id="lastName">-</span>
+          </div>
+          <div class="info-pill age">
+            <span class="label">Age</span>
+            <span class="value" id="lastAge">-</span>
+          </div>
+          <div class="info-pill distance">
+            <span class="label">Dist</span>
+            <span class="value" id="lastDistance">-</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <div class="info-pill action" id="lastActionPill">
+            <span class="label" id="lastAction">-</span>
+          </div>
+          <div class="info-pill filter" id="filterReasonPill" style="display: none;">
+            <span class="label" id="filterReason">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Indicator -->
+      <div class="status-bar" id="statusBar">
+        <span class="status-dot running"></span>
+        <span class="status-text">Running</span>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn pause" id="pauseBtn" title="Pause">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <button class="action-btn stop" id="stopBtn" title="Stop">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+      </button>
+      <button class="action-btn match" id="matchBtn" title="Log Match">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span>Match</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script src="logic.js"></script>
+  <script src="popup.js"></script>
 </body>
-
 </html>

@@ -1,10 +1,13 @@
 {
-    "name": "Tinder Automatic Swiper",
-    "version": "1.0",
-    "description": "A simple Chrome extension to automate the process of swiping right on Tinder.",
+    "name": "Auto Swiper",
+    "version": "3.0",
+    "description": "Automate swiping on Tinder and Bumble with smart filters, analytics, and more.",
     "manifest_version": 3,
     "permissions": [
-        "storage"
+        "storage",
+        "tabs",
+        "debugger",
+        "notifications"
     ],
     "background": {
         "service_worker": "background.js"
@@ -22,15 +25,27 @@
         {
             "matches": [
                 "https://www.tinder.com/*",
-                "*://*.tinder.com/*"
+                "*://*.tinder.com/*",
+                "https://bumble.com/*",
+                "*://*.bumble.com/*"
             ],
             "js": [
+                "storage.js",
+                "logic.js",
                 "content.js"
             ]
         }
     ],
     "host_permissions": [
         "https://www.tinder.com/*",
-        "*://*.tinder.com/*"
+        "*://*.tinder.com/*",
+        "https://bumble.com/*",
+        "*://*.bumble.com/*"
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": ["sounds/*"],
+            "matches": ["https://www.tinder.com/*", "*://*.tinder.com/*", "https://bumble.com/*", "*://*.bumble.com/*"]
+        }
     ]
 }
